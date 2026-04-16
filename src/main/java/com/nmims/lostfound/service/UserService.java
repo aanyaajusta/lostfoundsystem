@@ -15,7 +15,7 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    // Register new user
+    // Register user
     public User registerUser(String name, String email, String password, String role, String phone) {
 
         if (userRepository.existsByEmail(email)) {
@@ -25,14 +25,19 @@ public class UserService {
         User user = new User();
         user.setName(name);
         user.setEmail(email);
-        user.setPassword(passwordEncoder.encode(password)); // encrypt password
-        user.setRole(User.Role.valueOf(role));
+
+        // ✅ FIX: encode password
+        user.setPassword(passwordEncoder.encode(password));
+
+        // ✅ FIX: handle lowercase/uppercase role safely
+        user.setRole(User.Role.valueOf(role.toUpperCase()));
+
         user.setPhone(phone);
 
         return userRepository.save(user);
     }
 
-    // Find user by email
+    // Find user
     public User findByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
